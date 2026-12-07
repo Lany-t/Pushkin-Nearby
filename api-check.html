@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проверка Яндекс Карт — Пушкин рядом</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #17152f; background: #f3f2f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; min-height: 100vh; display: grid; place-items: center; }
+    main { width: min(100%, 760px); }
+    .card { background: #fff; border: 1px solid #e7e5f0; border-radius: 22px; padding: 24px; box-shadow: 0 18px 50px #211b4612; }
+    h1 { margin: 0 0 8px; font-size: clamp(23px, 4vw, 32px); }
+    p { color: #66647a; line-height: 1.55; }
+    .meta { display: grid; gap: 6px; padding: 14px; background: #f7f6fb; border-radius: 12px; font: 13px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+    .status { margin: 18px 0; padding: 14px 16px; border-radius: 12px; background: #f0eff7; }
+    .status.ok { background: #eaf7ef; color: #14532d; }
+    .status.bad { background: #fff0ef; color: #8c211b; }
+    #testMap { width: 100%; height: min(55vh, 430px); min-height: 280px; margin-top: 18px; border-radius: 16px; overflow: hidden; background: #e8e7ed; }
+    button { border: 0; border-radius: 999px; padding: 12px 18px; background: #6855e8; color: white; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; background: #f7f6fb; padding: 12px; border-radius: 10px; }
+    a { color: #5947d6; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>Проверка Яндекс Карт</h1>
+    <p>Эта страница проверяет ключ, загрузку JavaScript API 3.0 и создание обычной карты — без карточек, маркеров и остального интерфейса «Пушкин рядом».</p>
+    <div class="meta">
+      <div>Адрес: <strong id="origin">определяем…</strong></div>
+      <div>Файл config.js: <strong id="configState">не проверен</strong></div>
+      <div>Ключ: <strong id="keyState">не проверен</strong></div>
+      <div>API: <strong id="apiState">не загружен</strong></div>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">Готов к проверке.</div>
+    <button id="runTest" type="button">Проверить подключение</button>
+    <div id="testMap" aria-label="Тестовая карта Яндекса"></div>
+    <h2>Диагностика</h2>
+    <p>Здесь нет самого API-ключа — только результат проверки. Этот текст можно скопировать и отправить для разбора ошибки.</p>
+    <pre id="diagnostics">Проверка ещё не запускалась.</pre>
+    <p><a href="./">← Вернуться в приложение</a></p>
+  </section>
+</main>
+<script type="module" src="api-check.js"></script>
+</body>
+</html>

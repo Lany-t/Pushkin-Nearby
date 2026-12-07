@@ -1,94 +1,124 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>Пушкин рядом — литературная карта Москвы</title>
-<meta name="description" content="Девять мест Москвы, связанных с Александром Сергеевичем Пушкиным: карта, цитаты и задания.">
-<meta name="theme-color" content="#16142E">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Пушкин рядом — карта пушкинской Москвы</title>
+  <meta name="description" content="Девять мест Москвы и Остафьева, связанных с жизнью, друзьями и произведениями Александра Сергеевича Пушкина.">
+  <meta name="theme-color" content="#6D5DF5">
+  <meta name="color-scheme" content="light">
 
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Пушкин рядом">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Пушкин рядом">
 
-<link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/fonts/dela.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/golos-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Картографический движок — Yandex Maps JS API 3.0. -->
+  <main id="stage" aria-label="Интерактивная карта пушкинских мест Москвы">
+    <div id="mapCanvas" aria-label="Карта Яндекса"></div>
+    <section class="map-status" id="mapStatus" role="status" aria-live="polite">
+      <div class="map-status__card">
+        <span class="map-status__eyebrow">ПУШКИН РЯДОМ</span>
+        <span class="map-status__spinner" aria-hidden="true"></span>
+        <h2 id="mapStatusTitle">Загружаем карту</h2>
+        <p id="mapStatusMessage">Отмечаем места Пушкина…</p>
+        <button class="cta map-status__retry" id="retryMap" type="button" disabled>Повторить</button>
+      </div>
+    </section>
+  </main>
 
-<!-- Карта. Камера — группа, которую двигают и приближают; точки лежат внутри
-     неё, чтобы держаться координат, но компенсируют масштаб и не раздуваются. -->
-<div id="stage" aria-label="Карта пушкинских мест Москвы">
-  <div id="camera"></div>
-  <div id="me" hidden></div>
-</div>
-
-<header>
-  <div>
-    <h1>Пушкин рядом</h1>
-    <div class="sub" id="sub">Москва</div>
-    <span class="sr" id="who"></span>
-  </div>
-  <span class="spacer"></span>
-  <button class="round" id="openList" type="button" aria-label="Список мест">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <path d="M4 6h16M4 12h16M4 18h10"/>
-    </svg>
-  </button>
-  <button class="round" id="recenter" type="button" aria-label="Показать всю карту">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-      <circle cx="12" cy="12" r="3.2"/>
-      <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
-    </svg>
-  </button>
-</header>
-
-<!-- Нижний лист: сначала список мест, при выборе точки — карточка места. -->
-<section id="sheet" aria-live="polite">
-  <div id="grip" role="button" tabindex="0" aria-label="Развернуть или свернуть панель"></div>
-  <div id="sheetScroll"></div>
-</section>
-
-<!-- Задание. Единственный тёмный экран: контраст с бумажной картой. -->
-<section id="quiz" role="dialog" aria-modal="true" aria-label="Задание">
-  <div class="top">
-    <span class="crumb"></span>
+  <header id="topbar" aria-label="Навигация по прогулке">
+    <button class="brand" id="brandHome" type="button" aria-label="Пушкин рядом — к карте">
+      <span class="brand__mark" aria-hidden="true">П</span>
+      <span class="brand__copy">
+        <span class="brand__title">Пушкин рядом</span>
+        <span class="sub" id="sub">Москва и Остафьево · 9 мест</span>
+      </span>
+    </button>
     <span class="spacer"></span>
-    <button class="round close" type="button" aria-label="Закрыть задание">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M6 6l12 12M18 6L6 18"/>
-      </svg>
+    <button class="topbar-route" id="routeBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H11a3 3 0 0 0 3-3v-3a3 3 0 0 1 3-3h1"/></svg>
+      <span>Маршрут</span>
+    </button>
+    <button class="round" id="searchBtn" type="button" aria-label="Поиск мест" title="Поиск">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-4-4"/></svg>
+    </button>
+  </header>
+  <div class="map-controls" aria-label="Управление картой">
+    <button class="map-control" id="nearby" type="button" aria-label="Показать моё местоположение" aria-pressed="false" title="Моё местоположение">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    </button>
+    <button class="map-control" id="recenter" type="button" aria-label="Показать всю карту" title="Вся Москва">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M8 8h8v8H8z"/></svg>
+    </button>
+    <button class="map-control" id="fitRoute" type="button" aria-label="Показать весь маршрут" title="Весь маршрут" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.1"/><circle cx="18" cy="6" r="2.1"/><path d="M8.2 18h3a3 3 0 0 0 3-3v-3a3 3 0 0 1 3-3h.8"/><path d="m15.5 4.5 3 1.5-1.5 3"/></svg>
     </button>
   </div>
-  <h2 class="q"></h2>
-  <div class="opts"></div>
-  <div class="fact"></div>
-  <button class="cta cta--ghost next" type="button" hidden>Дальше</button>
-</section>
 
-<!-- Первый запуск: имя. Никакого пароля и сервера — профиль живёт на устройстве. -->
-<div id="hello">
-  <div>
-    <div class="big">Пушкин<em>рядом</em></div>
-    <p>Девять мест Москвы, где жил, венчался и гулял Александр Сергеевич — восемь на карте и одно за городом. Карта, цитаты и задания — и всё работает без интернета.</p>
-    <form id="helloForm">
-      <label class="sr" for="nameInput">Как вас зовут</label>
-      <input id="nameInput" type="text" placeholder="Как вас зовут?" autocomplete="given-name" maxlength="24" enterkeyhint="done">
-      <button class="cta" type="submit" style="max-width:320px;margin:12px auto 0">Начать прогулку</button>
-    </form>
-    <p class="meta" style="color:#6B6889;margin-top:16px">Имя и прогресс остаются на этом устройстве</p>
-  </div>
-</div>
+  <section class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Поиск по местам" aria-hidden="true" hidden>
+    <div class="search-panel">
+    <div class="search-top">
+      <label for="searchInput">Найти пушкинское место</label>
+      <button class="search-close" id="searchClose" type="button" aria-label="Закрыть поиск">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="m18 6-12 12M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <input type="search" class="search-input" id="searchInput" placeholder="Название, улица или событие…" autocomplete="off" spellcheck="false">
+    <div class="search-results" id="searchResults" aria-live="polite"></div>
+    </div>
+  </section>
 
-<script type="module" src="app.js"></script>
-<script>
-  // Тихая регистрация service worker: после первой загрузки приложение
-  // открывается без сети.
-  if ("serviceWorker" in navigator) {
-    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-  }
-</script>
+  <!-- Нижняя панель: список мест или подробная карточка выбранной точки. -->
+  <section id="sheet" aria-label="Места литературной прогулки">
+    <button id="grip" type="button" aria-label="Перетащить панель или нажать, чтобы развернуть или свернуть"></button>
+    <div id="sheetScroll" aria-live="polite"></div>
+  </section>
+
+  <!-- Викторина по выбранному месту. -->
+  <section id="quiz" role="dialog" aria-modal="true" aria-label="Задание">
+    <div class="top">
+      <span class="crumb"></span>
+      <span class="spacer"></span>
+      <button class="round close" type="button" aria-label="Закрыть задание">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18"/>
+        </svg>
+      </button>
+    </div>
+    <h2 class="q"></h2>
+    <button class="quiz-hint-toggle" type="button" aria-expanded="false">Открыть подсказку</button>
+    <div class="quiz-hint" hidden></div>
+    <div class="opts"></div>
+    <div class="fact" aria-live="polite"></div>
+    <button class="cta cta--ghost next" type="button" hidden>Вернуться к месту</button>
+  </section>
+
+  <!-- Имя необязательно: аккаунта и регистрации нет. -->
+  <section id="hello" aria-label="Начало прогулки">
+    <div class="welcome-card">
+      <div class="big">Пушкин<em>рядом</em></div>
+      <p>Девять мест Москвы и Остафьева, связанных с жизнью поэта и его произведениями. Читай истории, замечай детали и собирай прогулку — прямо на карте.</p>
+      <form id="helloForm">
+        <label for="nameInput">Как к тебе обращаться? <span>(необязательно)</span></label>
+        <input id="nameInput" type="text" placeholder="Например, Саша" autocomplete="given-name" maxlength="24" enterkeyhint="done">
+        <button class="cta" type="submit">Начать прогулку</button>
+      </form>
+      <p class="meta">Без аккаунта и регистрации. Прогресс хранится только на этом устройстве.</p>
+    </div>
+  </section>
+
+  <div id="aria-announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

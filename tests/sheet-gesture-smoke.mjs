@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { isDownwardSheetSwipe, shouldCaptureDownwardSheetGesture } from "../sheet-gesture.js";
+import { getSheetScrollHeight } from "../sheet-layout.js";
+
+const start = { startX: 100, startY: 100 };
+assert.equal(shouldCaptureDownwardSheetGesture({ ...start, currentX: 101, currentY: 103, scrollTop: 0 }), true, "claim downward pull early at the top before browser overscroll");
+assert.equal(isDownwardSheetSwipe({ ...start, currentX: 101, currentY: 108, scrollTop: 0 }), false, "do not move the panel for a short accidental finger drift");
+assert.equal(isDownwardSheetSwipe({ ...start, currentX: 101, currentY: 112, scrollTop: 0 }), true, "deliberate downward pull at top moves the sheet");
+assert.equal(shouldCaptureDownwardSheetGesture({ ...start, currentX: 101, currentY: 112, scrollTop: 24 }), false, "native list scroll wins away from the top");
+assert.equal(shouldCaptureDownwardSheetGesture({ ...start, currentX: 101, currentY: 112, scrollTop: 2 }), false, "a list that has not quite reached the top keeps scrolling");
+assert.equal(shouldCaptureDownwardSheetGesture({ ...start, currentX: 101, currentY: 88, scrollTop: 0 }), false, "up swipe remains native content scroll");
+assert.equal(shouldCaptureDownwardSheetGesture({ ...start, currentX: 125, currentY: 110, scrollTop: 0 }), false, "horizontal gesture is never captured");
+assert.equal(shouldCaptureDownwardSheetGesture({ ...start, currentX: 100, currentY: 101, scrollTop: 0 }), false, "tiny touch jitter is ignored");
+assert.equal(getSheetScrollHeight(228, 34, 2), 192, "preview sheet scroll viewport ends at the visible panel bottom");
+assert.equal(getSheetScrollHeight(460, 34, 2), 424, "intermediate sheet positions keep their own scroll viewport");
+assert.equal(getSheetScrollHeight(844, 34, 2), 808, "fully expanded sheet uses the full available scroll viewport");
+assert.equal(getSheetScrollHeight(40, 34, 2), 4, "near-collapsed sheet never gets a negative scroll viewport");
+const css = await readFile(new URL("../style.css", import.meta.url), "utf8");
+assert.match(css, /#sheetScroll\s*\{[^}]*flex:\s*0\s+0\s+auto/s, "scroll area must not stretch to the hidden full sheet height");
+assert.match(css, /height:\s*var\(--sheet-scroll-height/, "scroll area height follows the visible panel height");
+const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+assert.match(app, /getSheetScrollHeight\(sheetVisibleHeight/, "visible panel height is used when sizing the scroll viewport");
+console.log("sheet gesture and viewport checks passed (12 behavioral + 3 layout assertions)");

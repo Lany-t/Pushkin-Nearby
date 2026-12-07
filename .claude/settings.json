@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const{execFileSync}=require('child_process');const p=process.env.CLAUDE_FILE_PATH||'';if(!/\\.(js|css|html|json|webmanifest)$/.test(p))process.exit(0);try{execFileSync(process.execPath,['.claude/skills/check-app/check.js','--quiet'],{cwd:process.cwd(),stdio:['ignore','pipe','pipe']})}catch(e){process.stdout.write('Проверка check-app нашла проблемы:\\n'+(e.stdout||'').toString().slice(0,2000));process.exit(2)}\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

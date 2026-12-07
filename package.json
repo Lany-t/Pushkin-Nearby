@@ -1,0 +1,9 @@
+{
+  "name": "pushkin-nearby",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/content-quality-smoke.mjs && node tests/map-config-smoke.mjs && node tests/sheet-gesture-smoke.mjs && node tests/routing-and-visit-smoke.mjs"
+  }
+}
