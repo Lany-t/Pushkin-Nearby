@@ -1,0 +1,47 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inject Yandex Maps API key
+        env:
+          YANDEX_MAPS_API_KEY: ${{ secrets.YANDEX_MAPS_API_KEY }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const key = process.env.YANDEX_MAPS_API_KEY || "";
+            if (!key) throw new Error("Secret YANDEX_MAPS_API_KEY is empty");
+            const src = fs.readFileSync("config.js", "utf8");
+            const out = src.replace(
+              /export const YANDEX_MAPS_API_KEY\s*=\s*["'\''].*?["'\''];/,
+              `export const YANDEX_MAPS_API_KEY = ${JSON.stringify(key)};`
+            );
+            fs.writeFileSync("config.js", out);
+          '
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+      - id: deployment
+        uses: actions/deploy-pages@v4
